@@ -1,4 +1,9 @@
 const STORAGE_KEY = "feelMonaco.operations.v1";
+const SUPABASE_URL = "https://ummjeqgspadyzpzcgtmq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_t3VYQsodpBHJWurdiwKWSw_k3nFH3MO";
+const SUPABASE_TABLE = "feel_monaco_state";
+const SUPABASE_ROW_ID = "main";
+const CLOUD_POLL_MS = 7000;
 const DEFAULT_PRODUCT_NAME = "Feel Monaco™";
 const PRODUCT_GENDERS = ["Erkek", "Kadın"];
 const ACTIVE_STATUSES = ["Beklemede", "Hazırlanıyor", "Gönderildi"];
@@ -36,6 +41,7 @@ const refs = {
   resetData: $("#resetData"),
   quickOrderButton: $("#quickOrderButton"),
   toast: $("#toast"),
+  syncStatus: $("#syncStatus"),
   metricGrid: $("#metricGrid"),
   lowStockList: $("#lowStockList"),
   pendingOrderList: $("#pendingOrderList"),
@@ -75,6 +81,11 @@ const refs = {
 };
 
 let state = loadState();
+let cloudReady = false;
+let cloudSaving = false;
+let cloudSaveTimer = 0;
+let cloudPollingTimer = 0;
+let lastCloudUpdatedAt = "";
 
 function createSeedState() {
   return {
@@ -206,15 +217,23 @@ function loadState() {
       return seedOrders(createSeedState());
     }
 
-    return {
-      theme: parsed.theme === "dark" ? "dark" : "light",
-      products: parsed.products.map(normalizeProduct),
-      orders: parsed.orders.map(normalizeOrder),
-      movements: parsed.movements.map(normalizeMovement),
-    };
+    return normalizeStateShape(parsed);
   } catch (error) {
     return seedOrders(createSeedState());
   }
+}
+
+function normalizeStateShape(parsed) {
+  if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.orders) || !Array.isArray(parsed.movements)) {
+    return seedOrders(createSeedState());
+  }
+
+  return {
+    theme: parsed.theme === "dark" ? "dark" : "light",
+    products: parsed.products.map(normalizeProduct),
+    orders: parsed.orders.map(normalizeOrder),
+    movements: parsed.movements.map(normalizeMovement),
+  };
 }
 
 function normalizeProduct(product) {
@@ -1274,6 +1293,127 @@ function exportData() {
   showToast("Veri dosyası hazırlandı.");
 }
 
+async function initCloudSync() {
+  if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+    setSyncStatus("Yerel kayıt", "offline");
+    return;
+  }
+
+  setSyncStatus("Bulut bağlanıyor", "syncing");
+
+  try {
+    const remote = await fetchCloudState();
+    cloudReady = true;
+
+    if (remote?.data && hasBusinessData(remote.data)) {
+      state = normalizeStateShape(remote.data);
+      writeLocalState();
+      lastCloudUpdatedAt = remote.updated_at || "";
+      renderAll();
+      setSyncStatus("Bulut senkron", "online");
+      showToast("Bulut verileri yüklendi.");
+    } else {
+      await saveCloudStateNow();
+      setSyncStatus("Bulut senkron", "online");
+      showToast("Bu cihazdaki veriler buluta aktarıldı.");
+    }
+
+    clearInterval(cloudPollingTimer);
+    cloudPollingTimer = setInterval(pollCloudState, CLOUD_POLL_MS);
+  } catch (error) {
+    cloudReady = false;
+    setSyncStatus("Supabase tablo bekliyor", "error");
+    showToast("Supabase tablosu hazır değil. supabase-schema.sql dosyasını çalıştır.");
+  }
+}
+
+function hasBusinessData(data) {
+  return Boolean(data?.products?.length || data?.orders?.length || data?.movements?.length);
+}
+
+async function fetchCloudState() {
+  const rows = await cloudRequest(
+    `${SUPABASE_TABLE}?id=eq.${encodeURIComponent(SUPABASE_ROW_ID)}&select=data,updated_at`
+  );
+  return Array.isArray(rows) ? rows[0] : null;
+}
+
+async function saveCloudStateNow() {
+  if (!cloudReady || cloudSaving) return;
+
+  cloudSaving = true;
+  setSyncStatus("Kaydediliyor", "syncing");
+
+  try {
+    const rows = await cloudRequest(SUPABASE_TABLE, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Prefer: "resolution=merge-duplicates,return=representation",
+      },
+      body: JSON.stringify({
+        id: SUPABASE_ROW_ID,
+        data: state,
+        updated_at: nowIso(),
+      }),
+    });
+    const saved = Array.isArray(rows) ? rows[0] : null;
+    lastCloudUpdatedAt = saved?.updated_at || nowIso();
+    setSyncStatus("Bulut senkron", "online");
+  } catch (error) {
+    setSyncStatus("Senkron hatası", "error");
+    showToast("Buluta kaydedilemedi. İnternet veya Supabase tablo ayarını kontrol edin.");
+  } finally {
+    cloudSaving = false;
+  }
+}
+
+function queueCloudSave() {
+  if (!cloudReady) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(saveCloudStateNow, 450);
+}
+
+async function pollCloudState() {
+  if (!cloudReady || cloudSaving) return;
+
+  try {
+    const remote = await fetchCloudState();
+    if (!remote?.data || !remote.updated_at || remote.updated_at === lastCloudUpdatedAt) return;
+
+    const remoteTime = Date.parse(remote.updated_at);
+    const currentTime = Date.parse(lastCloudUpdatedAt || "1970-01-01T00:00:00.000Z");
+    if (remoteTime <= currentTime) return;
+
+    state = normalizeStateShape(remote.data);
+    lastCloudUpdatedAt = remote.updated_at;
+    writeLocalState();
+    renderAll();
+    setSyncStatus("Bulut senkron", "online");
+    showToast("Başka cihazdaki değişiklikler yüklendi.");
+  } catch (error) {
+    setSyncStatus("Senkron hatası", "error");
+  }
+}
+
+async function cloudRequest(path, options = {}) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      ...(options.headers || {}),
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(await response.text());
+  }
+
+  if (response.status === 204) return null;
+  return response.json();
+}
+
 function importData(event) {
   const file = event.target.files?.[0];
   if (!file) return;
@@ -1327,6 +1467,11 @@ function applyTheme() {
 }
 
 function persist() {
+  writeLocalState();
+  queueCloudSave();
+}
+
+function writeLocalState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
@@ -1540,6 +1685,15 @@ function showToast(message) {
   toastTimer = setTimeout(() => refs.toast.classList.remove("show"), 2600);
 }
 
+function setSyncStatus(message, status = "offline") {
+  if (!refs.syncStatus) return;
+  refs.syncStatus.textContent = message;
+  refs.syncStatus.classList.remove("online", "syncing", "error");
+  if (status !== "offline") {
+    refs.syncStatus.classList.add(status);
+  }
+}
+
 function hideLoader() {
   document.body.classList.add("loaded");
   setTimeout(() => refs.appLoader?.remove(), 720);
@@ -1550,5 +1704,6 @@ clearProductForm();
 clearOrderForm();
 persist();
 renderAll();
+initCloudSync();
 window.addEventListener("load", () => setTimeout(hideLoader, 450));
 setTimeout(hideLoader, 1400);

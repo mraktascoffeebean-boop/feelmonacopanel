@@ -11,6 +11,7 @@ Feel Monaco™ için hazırlanmış statik parfüm operasyon paneli.
 - Maliyet kalemleri ve toplam maliyet hesabı
 - Aylık özetler
 - Dışa aktarma ve içe aktarma
+- Supabase ile mobil/bilgisayar senkronizasyonu
 - Mobil uyumlu arayüz
 
 ## Açma
@@ -28,9 +29,29 @@ GitHub'da yeni bir repo oluşturduktan sonra bu klasördeki dosyaları repoya y�
 
 Uygulama GitHub Pages linkinden statik site olarak açılır.
 
+## Supabase Senkronizasyon
+
+Uygulama şu Supabase projesine bağlanacak şekilde ayarlandı:
+
+```txt
+https://ummjeqgspadyzpzcgtmq.supabase.co
+```
+
+Senkronizasyonun çalışması için Supabase panelinde bir kez SQL çalıştırmanız gerekir:
+
+1. Supabase projenizi açın.
+2. Sol menüden `SQL Editor` bölümüne girin.
+3. `supabase-schema.sql` dosyasındaki kodu yapıştırın.
+4. `Run` butonuna basın.
+
+Sonra siteyi mobilde ve bilgisayarda açtığınızda ürün, stok, sipariş ve müşteri verileri ortak görünür.
+
+Not: Bu kurulum hızlı senkronizasyon içindir. Uygulamayı sadece sizin kullanmanız gerekiyorsa sonraki adımda giriş ekranı ve kullanıcı bazlı güvenlik eklenmelidir.
+
 ## Dosyalar
 
 - `index.html`: Uygulama iskeleti
 - `styles.css`: Tema, masaüstü ve mobil tasarım
 - `app.js`: Ürün, stok, sipariş ve panel işlevleri
 - `assets/feel-monaco-logo.png`: Marka logosu
+- `supabase-schema.sql`: Bulut senkronizasyon tablo kurulumu
