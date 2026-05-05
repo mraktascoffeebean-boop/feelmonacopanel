@@ -46,6 +46,8 @@ Senkronizasyonun çalışması için Supabase panelinde bir kez SQL çalıştır
 
 Sonra siteyi mobilde ve bilgisayarda açtığınızda ürün, stok, sipariş ve müşteri verileri ortak görünür.
 
+Eski demo veriler görünürse `supabase-reset-empty.sql` dosyasındaki kodu SQL Editor'de çalıştırın veya uygulamadaki `Tüm Verileri Sıfırla` butonuna basın.
+
 Not: Bu kurulum hızlı senkronizasyon içindir. Uygulamayı sadece sizin kullanmanız gerekiyorsa sonraki adımda giriş ekranı ve kullanıcı bazlı güvenlik eklenmelidir.
 
 ## Dosyalar
@@ -55,3 +57,4 @@ Not: Bu kurulum hızlı senkronizasyon içindir. Uygulamayı sadece sizin kullan
 - `app.js`: Ürün, stok, sipariş ve panel işlevleri
 - `assets/feel-monaco-logo.png`: Marka logosu
 - `supabase-schema.sql`: Bulut senkronizasyon tablo kurulumu
+- `supabase-reset-empty.sql`: Buluttaki tüm kayıtları boş başlangıca alma

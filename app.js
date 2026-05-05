@@ -87,145 +87,36 @@ let cloudSaveTimer = 0;
 let cloudPollingTimer = 0;
 let lastCloudUpdatedAt = "";
 
-function createSeedState() {
+function createBlankState(theme = state?.theme || "light") {
   return {
-    theme: "light",
-    products: [
-      {
-        id: uid(),
-        name: DEFAULT_PRODUCT_NAME,
-        sku: "FM-NOIR-50",
-        category: "Extrait",
-        size: "50 ML",
-        gender: "Erkek",
-        stock: 18,
-        reorder: 6,
-        cost: 640,
-        costItems: {
-          perfumeBase: 180,
-          bottle: 95,
-          label: 18,
-          box: 42,
-          activeIngredient: 120,
-        },
-        price: 1690,
-        notes: "Akşam koleksiyonu, siyah kutu.",
-        createdAt: nowIso(),
-      },
-      {
-        id: uid(),
-        name: DEFAULT_PRODUCT_NAME,
-        sku: "FM-AZURE-75",
-        category: "Normal",
-        size: "100 ML",
-        gender: "Kadın",
-        stock: 9,
-        reorder: 8,
-        cost: 720,
-        costItems: {
-          perfumeBase: 210,
-          bottle: 115,
-          label: 22,
-          box: 48,
-          activeIngredient: 135,
-        },
-        price: 1890,
-        notes: "Yaz vitrini için ön sıra.",
-        createdAt: nowIso(),
-      },
-      {
-        id: uid(),
-        name: DEFAULT_PRODUCT_NAME,
-        sku: "FM-OUD-50",
-        category: "Extrait",
-        size: "50 ML",
-        gender: "Erkek",
-        stock: 4,
-        reorder: 5,
-        cost: 980,
-        costItems: {
-          perfumeBase: 280,
-          bottle: 140,
-          label: 24,
-          box: 58,
-          activeIngredient: 210,
-        },
-        price: 2490,
-        notes: "Limitli seri.",
-        createdAt: nowIso(),
-      },
-    ],
+    theme,
+    products: [],
     orders: [],
     movements: [],
   };
-}
-
-function seedOrders(nextState) {
-  const products = nextState.products;
-
-  nextState.orders = [
-    {
-      id: uid(),
-      customerName: "Selin Arman",
-      phone: "+90 532 000 11 22",
-      address: "Nisantasi, Istanbul",
-      productId: products[0].id,
-      quantity: 2,
-      status: "Beklemede",
-      paymentStatus: "Kapora",
-      notes: "Hediye paketi isteniyor.",
-      stockDeducted: false,
-      createdAt: nowIso(),
-    },
-    {
-      id: uid(),
-      customerName: "Emre Koral",
-      phone: "+90 555 244 19 44",
-      address: "Alsancak, Izmir",
-      productId: products[2].id,
-      quantity: 1,
-      status: "Hazırlanıyor",
-      paymentStatus: "Bekliyor",
-      notes: "Kargo çıkmadan aranacak.",
-      stockDeducted: false,
-      createdAt: nowIso(),
-    },
-  ];
-
-  nextState.movements = products.map((product) => ({
-    id: uid(),
-    productId: product.id,
-    type: "in",
-    quantity: product.stock,
-    reason: "Açılış stoğu",
-    notes: "Örnek veri",
-    createdAt: nowIso(),
-  }));
-
-  return nextState;
 }
 
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) {
-      return seedOrders(createSeedState());
+      return createBlankState("light");
     }
 
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed.products) || !Array.isArray(parsed.orders) || !Array.isArray(parsed.movements)) {
-      return seedOrders(createSeedState());
+      return createBlankState(parsed?.theme === "dark" ? "dark" : "light");
     }
 
     return normalizeStateShape(parsed);
   } catch (error) {
-    return seedOrders(createSeedState());
+    return createBlankState("light");
   }
 }
 
 function normalizeStateShape(parsed) {
   if (!parsed || !Array.isArray(parsed.products) || !Array.isArray(parsed.orders) || !Array.isArray(parsed.movements)) {
-    return seedOrders(createSeedState());
+    return createBlankState(parsed?.theme === "dark" ? "dark" : "light");
   }
 
   return {
@@ -1305,7 +1196,7 @@ async function initCloudSync() {
     const remote = await fetchCloudState();
     cloudReady = true;
 
-    if (remote?.data && hasBusinessData(remote.data)) {
+    if (remote?.data) {
       state = normalizeStateShape(remote.data);
       writeLocalState();
       lastCloudUpdatedAt = remote.updated_at || "";
@@ -1325,10 +1216,6 @@ async function initCloudSync() {
     setSyncStatus("Supabase tablo bekliyor", "error");
     showToast("Supabase tablosu hazır değil. supabase-schema.sql dosyasını çalıştır.");
   }
-}
-
-function hasBusinessData(data) {
-  return Boolean(data?.products?.length || data?.orders?.length || data?.movements?.length);
 }
 
 async function fetchCloudState() {
@@ -1446,14 +1333,18 @@ function importData(event) {
 }
 
 function resetData() {
-  const approved = confirm("Mevcut kayıtlar silinip örnek veriye dönülsün mü?");
+  const approved = confirm("Tüm ürün, stok, sipariş ve müşteri kayıtları kalıcı olarak silinsin mi?");
   if (!approved) return;
-  state = seedOrders(createSeedState());
-  persist();
+  state = createBlankState();
+  writeLocalState();
+  clearTimeout(cloudSaveTimer);
+  if (cloudReady) {
+    saveCloudStateNow();
+  }
   clearProductForm();
   clearOrderForm();
   renderAll();
-  showToast("Örnek veri yüklendi.");
+  showToast("Tüm veriler sıfırlandı.");
 }
 
 function toggleTheme() {
