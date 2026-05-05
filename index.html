@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Feel Monaco | Yönetici Paneli</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true" focusable="false">
+      <symbol id="icon-bottle" viewBox="0 0 24 24">
+        <path d="M9 2h6v4l2.4 2.1c.4.4.6.9.6 1.4V20c0 1.1-.9 2-2 2H8c-1.1 0-2-.9-2-2V9.5c0-.6.2-1.1.6-1.4L9 6V2Z" />
+        <path d="M9 6h6" />
+        <path d="M8.5 13h7" />
+        <path d="M9.5 17h5" />
+      </symbol>
+      <symbol id="icon-dashboard" viewBox="0 0 24 24">
+        <path d="M4 4h7v7H4V4Z" />
+        <path d="M13 4h7v4h-7V4Z" />
+        <path d="M13 10h7v10h-7V10Z" />
+        <path d="M4 13h7v7H4v-7Z" />
+      </symbol>
+      <symbol id="icon-products" viewBox="0 0 24 24">
+        <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z" />
+        <path d="M4.5 7.8 12 12l7.5-4.2" />
+        <path d="M12 12v8.5" />
+      </symbol>
+      <symbol id="icon-stock" viewBox="0 0 24 24">
+        <path d="m12 3 8 4-8 4-8-4 8-4Z" />
+        <path d="m4 12 8 4 8-4" />
+        <path d="m4 17 8 4 8-4" />
+      </symbol>
+      <symbol id="icon-orders" viewBox="0 0 24 24">
+        <path d="M8 3h8l1 3h3v15H4V6h3l1-3Z" />
+        <path d="M9 11h6" />
+        <path d="M9 15h4" />
+      </symbol>
+      <symbol id="icon-customers" viewBox="0 0 24 24">
+        <path d="M16 19c0-2.2-1.8-4-4-4s-4 1.8-4 4" />
+        <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+        <path d="M20 18c0-1.7-1-3.1-2.5-3.7" />
+        <path d="M17 5.2a3 3 0 0 1 0 5.6" />
+      </symbol>
+      <symbol id="icon-reports" viewBox="0 0 24 24">
+        <path d="M4 19V5" />
+        <path d="M4 19h16" />
+        <path d="M8 16v-5" />
+        <path d="M12 16V8" />
+        <path d="M16 16v-3" />
+      </symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <path d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Z" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="icon-theme" viewBox="0 0 24 24">
+        <path d="M12 4V2" />
+        <path d="M12 22v-2" />
+        <path d="m4.9 4.9 1.4 1.4" />
+        <path d="m17.7 17.7 1.4 1.4" />
+        <path d="M4 12H2" />
+        <path d="M22 12h-2" />
+        <path d="m4.9 19.1 1.4-1.4" />
+        <path d="m17.7 6.3 1.4-1.4" />
+        <path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z" />
+      </symbol>
+      <symbol id="icon-export" viewBox="0 0 24 24">
+        <path d="M12 16V4" />
+        <path d="m7 9 5-5 5 5" />
+        <path d="M5 14v5h14v-5" />
+      </symbol>
+      <symbol id="icon-import" viewBox="0 0 24 24">
+        <path d="M12 4v12" />
+        <path d="m7 11 5 5 5-5" />
+        <path d="M5 20h14" />
+      </symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14" />
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="icon-clear" viewBox="0 0 24 24">
+        <path d="m6 6 12 12" />
+        <path d="m18 6-12 12" />
+      </symbol>
+      <symbol id="icon-save" viewBox="0 0 24 24">
+        <path d="M5 4h12l2 2v14H5V4Z" />
+        <path d="M8 4v6h8V4" />
+        <path d="M8 18h8" />
+      </symbol>
+      <symbol id="icon-month" viewBox="0 0 24 24">
+        <path d="M5 5h14v15H5V5Z" />
+        <path d="M8 3v4" />
+        <path d="M16 3v4" />
+        <path d="M5 10h14" />
+      </symbol>
+      <symbol id="icon-money" viewBox="0 0 24 24">
+        <path d="M4 7h16v10H4V7Z" />
+        <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+      </symbol>
+      <symbol id="icon-warning" viewBox="0 0 24 24">
+        <path d="m12 3 10 18H2L12 3Z" />
+        <path d="M12 9v5" />
+        <path d="M12 18h.01" />
+      </symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24">
+        <path d="M7 4h4l1.5 4-2.2 1.4a11 11 0 0 0 4.3 4.3L16 11.5l4 1.5v4c0 1.1-.9 2-2 2A15 15 0 0 1 5 6c0-1.1.9-2 2-2Z" />
+      </symbol>
+      <symbol id="icon-address" viewBox="0 0 24 24">
+        <path d="M12 21s7-5.2 7-12A7 7 0 1 0 5 9c0 6.8 7 12 7 12Z" />
+        <path d="M12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
+      </symbol>
+      <symbol id="icon-note" viewBox="0 0 24 24">
+        <path d="M6 4h12v16H6V4Z" />
+        <path d="M9 8h6" />
+        <path d="M9 12h6" />
+        <path d="M9 16h4" />
+      </symbol>
+      <symbol id="icon-spark" viewBox="0 0 24 24">
+        <path d="M12 2l2.2 6.2L20 10l-5.8 1.8L12 18l-2.2-6.2L4 10l5.8-1.8L12 2Z" />
+        <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15Z" />
+      </symbol>
+      <symbol id="icon-tag" viewBox="0 0 24 24">
+        <path d="M20 13 13 20 4 11V4h7l9 9Z" />
+        <path d="M8 8h.01" />
+      </symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24">
+        <path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
+        <path d="M19.4 15a1.8 1.8 0 0 0 .4 2l.1.1-2 3.4-.2-.1a1.8 1.8 0 0 0-2.1.3 1.8 1.8 0 0 0-.6 1.9H9a1.8 1.8 0 0 0-.6-1.9 1.8 1.8 0 0 0-2.1-.3l-.2.1-2-3.4.1-.1a1.8 1.8 0 0 0 .4-2 1.8 1.8 0 0 0-1.6-1.2V10a1.8 1.8 0 0 0 1.6-1.2 1.8 1.8 0 0 0-.4-2l-.1-.1 2-3.4.2.1a1.8 1.8 0 0 0 2.1-.3A1.8 1.8 0 0 0 9 1h6a1.8 1.8 0 0 0 .6 1.9 1.8 1.8 0 0 0 2.1.3l.2-.1 2 3.4-.1.1a1.8 1.8 0 0 0-.4 2A1.8 1.8 0 0 0 21 10v3.8a1.8 1.8 0 0 0-1.6 1.2Z" />
+      </symbol>
+      <symbol id="icon-bell" viewBox="0 0 24 24">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z" />
+        <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+      </symbol>
+      <symbol id="icon-help" viewBox="0 0 24 24">
+        <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+        <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.8-2.4 2-2.4 4" />
+        <path d="M12 17h.01" />
+      </symbol>
+      <symbol id="icon-content" viewBox="0 0 24 24">
+        <path d="M5 4h14v16H5V4Z" />
+        <path d="M8 8h8" />
+        <path d="M8 12h8" />
+        <path d="M8 16h5" />
+      </symbol>
+      <symbol id="icon-plug" viewBox="0 0 24 24">
+        <path d="M8 2v6" />
+        <path d="M16 2v6" />
+        <path d="M7 8h10v4a5 5 0 0 1-10 0V8Z" />
+        <path d="M12 17v5" />
+      </symbol>
+    </svg>
+
+    <div class="app-loader" id="appLoader" aria-label="Feel Monaco yükleniyor">
+      <div class="loader-card">
+        <div class="perfume-loader">
+          <svg class="loader-bottle" aria-hidden="true"><use href="#icon-bottle"></use></svg>
+        </div>
+        <img src="assets/feel-monaco-logo.png" alt="Feel Monaco" />
+        <span>Yönetici paneli hazırlanıyor</span>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="admin-sidebar" aria-label="Yönetici menüsü">
+        <div class="sidebar-logo">
+          <img src="assets/feel-monaco-logo.png" alt="Feel Monaco Fragrance" />
+        </div>
+
+        <nav class="sidebar-nav">
+          <button class="tab-button sidebar-link active" data-tab="dashboard" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>Panel</button>
+          <button class="tab-button sidebar-link" data-tab="products" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-products"></use></svg>Ürünler</button>
+          <button class="tab-button sidebar-link" data-tab="stock" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-stock"></use></svg>Stok</button>
+          <button class="tab-button sidebar-link" data-tab="orders" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>Siparişler</button>
+          <button class="tab-button sidebar-link" data-tab="customers" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-customers"></use></svg>Müşteriler</button>
+          <button class="tab-button sidebar-link" data-tab="campaigns" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>Kampanyalar</button>
+          <button class="tab-button sidebar-link" data-tab="reports" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-reports"></use></svg>Raporlar</button>
+          <button class="tab-button sidebar-link" data-tab="finance" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-money"></use></svg>Finans</button>
+          <button class="tab-button sidebar-link" data-tab="content" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-content"></use></svg>İçerik Yönetimi</button>
+          <button class="tab-button sidebar-link" data-tab="integrations" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plug"></use></svg>Entegrasyonlar</button>
+          <button class="tab-button sidebar-link" data-tab="settings" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>Ayarlar</button>
+        </nav>
+
+        <div class="sidebar-profile">
+          <img src="assets/feel-monaco-logo.png" alt="Feel Monaco" />
+          <div>
+            <strong>Feel Monaco</strong>
+            <span>Yönetici</span>
+            <small><i></i> Çevrimiçi</small>
+          </div>
+        </div>
+      </aside>
+
+      <div class="admin-main">
+        <header class="admin-topbar">
+          <label class="search-box" aria-label="Genel arama">
+            <input id="globalSearch" type="search" placeholder="Ara..." />
+            <svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg>
+          </label>
+
+          <div class="admin-tools">
+            <button class="top-icon has-dot" type="button" aria-label="Bildirimler"><svg class="icon" aria-hidden="true"><use href="#icon-bell"></use></svg></button>
+            <button class="top-icon" type="button" aria-label="Yardım"><svg class="icon" aria-hidden="true"><use href="#icon-help"></use></svg></button>
+            <button class="top-icon" id="themeToggle" type="button" aria-label="Tema değiştir"><svg class="icon" aria-hidden="true"><use href="#icon-theme"></use></svg></button>
+            <div class="admin-identity">
+              <span>Yönetici</span>
+              <small>Admin</small>
+            </div>
+            <div class="admin-avatar">Y</div>
+          </div>
+        </header>
+
+        <main class="content-area">
+          <section class="tab-panel active" id="dashboard">
+            <div class="section-head dashboard-head">
+              <div>
+                <h2>Hoş geldin, Yönetici</h2>
+                <p>İşletmenizin genel durumunu buradan takip edebilirsiniz.</p>
+              </div>
+              <div class="section-actions">
+                <button class="neo-button secondary" id="exportData" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg>
+                  Veri Dışa Aktar
+                </button>
+                <label class="neo-button secondary import-button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-import"></use></svg>
+                  İçe Aktar
+                  <input id="importData" type="file" accept="application/json" />
+                </label>
+                <button class="neo-button primary" id="quickOrderButton" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  Yeni Sipariş
+                </button>
+              </div>
+            </div>
+
+            <div class="metric-grid" id="metricGrid"></div>
+
+            <div class="dashboard-grid">
+              <section class="surface-panel sales-card span-2">
+                <div class="panel-title">
+                  <h3>Satış Performansı</h3>
+                  <button class="micro-button" type="button">Aylık</button>
+                </div>
+                <div class="chart-legend">
+                  <span><i class="legend-current"></i>Bu Ay</span>
+                  <span><i></i>Geçen Ay</span>
+                </div>
+                <div class="performance-chart" aria-hidden="true">
+                  <svg viewBox="0 0 620 260" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stop-color="#8f0000" stop-opacity="0.18" />
+                        <stop offset="100%" stop-color="#8f0000" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <path class="chart-area" d="M0 205 C45 150 70 210 112 148 C152 92 178 160 222 116 C274 62 316 122 366 76 C424 23 460 110 512 62 C562 22 592 28 620 42 L620 260 L0 260 Z" />
+                    <path class="chart-line-muted" d="M0 222 C60 194 108 178 154 170 C215 158 252 125 306 132 C375 139 408 96 462 102 C520 110 566 72 620 82" />
+                    <path class="chart-line" d="M0 205 C45 150 70 210 112 148 C152 92 178 160 222 116 C274 62 316 122 366 76 C424 23 460 110 512 62 C562 22 592 28 620 42" />
+                    <circle cx="366" cy="76" r="6" />
+                  </svg>
+                </div>
+              </section>
+
+              <section class="surface-panel top-products-card">
+                <div class="panel-title">
+                  <h3>En Çok Satan Ürünler</h3>
+                  <button class="micro-button" type="button">Tümü</button>
+                </div>
+                <div class="product-rank-list" id="topProductsList"></div>
+              </section>
+
+              <section class="surface-panel stock-donut-card">
+                <div class="panel-title">
+                  <h3>Stok Durumu</h3>
+                  <button class="micro-button" type="button">Tümü</button>
+                </div>
+                <div class="donut-wrap">
+                  <div class="donut-chart" id="stockDonut">
+                    <div>
+                      <small>Toplam</small>
+                      <strong id="stockDonutValue">0</strong>
+                      <span>Ürün</span>
+                    </div>
+                  </div>
+                  <div class="donut-legend" id="stockDonutLegend"></div>
+                </div>
+              </section>
+
+              <section class="surface-panel recent-orders-card span-2">
+                <div class="panel-title">
+                  <h3>Son Siparişler</h3>
+                  <button class="micro-button" type="button">Tümü</button>
+                </div>
+                <div class="admin-table" id="recentOrdersTable"></div>
+              </section>
+
+              <section class="surface-panel quick-card">
+                <div class="panel-title">
+                  <h3>Hızlı İşlemler</h3>
+                </div>
+                <div class="quick-grid">
+                  <button class="quick-action" data-jump-tab="products" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-products"></use></svg><span>Yeni Ürün Ekle</span></button>
+                  <button class="quick-action" data-jump-tab="stock" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-import"></use></svg><span>Stok Girişi</span></button>
+                  <button class="quick-action" data-jump-tab="campaigns" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg><span>Kampanya Oluştur</span></button>
+                  <button class="quick-action" data-jump-tab="reports" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-reports"></use></svg><span>Rapor Oluştur</span></button>
+                </div>
+              </section>
+
+              <section class="surface-panel order-status-card">
+                <div class="panel-title">
+                  <h3>Sipariş Durumu</h3>
+                  <button class="micro-button" type="button">Tümü</button>
+                </div>
+                <div class="status-list" id="orderStatusSummary"></div>
+              </section>
+
+              <section class="surface-panel warning-card">
+                <div class="panel-title">
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-warning"></use></svg>Kritik stok</h3>
+                  <span id="lowStockCount">0 ürün</span>
+                </div>
+                <div class="stack-list compact" id="lowStockList"></div>
+              </section>
+
+              <section class="surface-panel warning-card">
+                <div class="panel-title">
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>Bekleyen siparişler</h3>
+                  <span id="pendingOrderCount">0 kayıt</span>
+                </div>
+                <div class="stack-list compact" id="pendingOrderList"></div>
+              </section>
+
+              <section class="surface-panel stock-bars-card span-2">
+                <div class="panel-title">
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-stock"></use></svg>Stok sağlığı</h3>
+                  <span id="inventoryValueLabel">0 TL</span>
+                </div>
+                <div class="bar-list" id="stockBars"></div>
+              </section>
+
+              <section class="surface-panel month-card-panel">
+                <div class="panel-title">
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-month"></use></svg>Aylara Göre Bilgiler</h3>
+                </div>
+                <div class="month-summary" id="monthlyInsights"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="products">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Katalog</p>
+                <h2>Ürün yönetimi</h2>
+              </div>
+              <button class="neo-button secondary" id="clearProductForm" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-clear"></use></svg>
+                Formu Temizle
+              </button>
+            </div>
+
+            <form class="form-grid surface-panel" id="productForm">
+              <input type="hidden" id="productId" />
+              <label>
+                Ürün adı
+                <input id="productName" type="text" required readonly value="Feel Monaco™" />
+              </label>
+              <label>
+                SKU
+                <input id="productSku" type="text" required placeholder="FM-..." />
+              </label>
+              <label>
+                Koleksiyon
+                <select id="productCategory" required>
+                  <option value="Extrait">Extrait</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              </label>
+              <label>
+                Hacim
+                <select id="productSize" required>
+                  <option value="50 ML">50 ML</option>
+                  <option value="100 ML">100 ML</option>
+                </select>
+              </label>
+              <label>
+                Cinsiyet
+                <select id="productGender" required>
+                  <option value="Erkek">Erkek</option>
+                  <option value="Kadın">Kadın</option>
+                </select>
+              </label>
+              <label>
+                Stok
+                <input id="productStock" type="number" min="0" step="1" required />
+              </label>
+              <label>
+                Kritik stok
+                <input id="productReorder" type="number" min="0" step="1" required />
+              </label>
+              <label>
+                Alış fiyatı
+                <input id="productCost" type="number" min="0" step="0.01" required />
+              </label>
+              <div class="cost-breakdown full">
+                <div class="cost-breakdown-head">
+                  <div>
+                    <span>Üretim maliyeti kalemleri</span>
+                    <small>Bu fiyatlar alış fiyatına eklenir</small>
+                  </div>
+                  <strong id="productTotalCostPreview">Toplam maliyet: 0 TL</strong>
+                </div>
+                <div class="cost-breakdown-grid">
+                  <label>
+                    Parfüm Bazı
+                    <input id="productPerfumeBaseCost" type="number" min="0" step="0.01" placeholder="0" />
+                  </label>
+                  <label>
+                    Şişe
+                    <input id="productBottleCost" type="number" min="0" step="0.01" placeholder="0" />
+                  </label>
+                  <label>
+                    Etiket
+                    <input id="productLabelCost" type="number" min="0" step="0.01" placeholder="0" />
+                  </label>
+                  <label>
+                    Kutu
+                    <input id="productBoxCost" type="number" min="0" step="0.01" placeholder="0" />
+                  </label>
+                  <label>
+                    Etken Madde
+                    <input id="productActiveIngredientCost" type="number" min="0" step="0.01" placeholder="0" />
+                  </label>
+                </div>
+              </div>
+              <label>
+                Satış fiyatı
+                <input id="productPrice" type="number" min="0" step="0.01" required />
+              </label>
+              <label class="full">
+                Not
+                <textarea id="productNotes" rows="2" placeholder="Tedarikçi, özel seri, raf bilgisi"></textarea>
+              </label>
+              <div class="form-actions full">
+                <button class="neo-button primary" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-save"></use></svg>
+                  Ürünü Kaydet
+                </button>
+              </div>
+            </form>
+
+            <div class="toolbar">
+              <select id="productFilter" aria-label="Ürün filtresi">
+                <option value="all">Tüm ürünler</option>
+                <option value="low">Kritik stok</option>
+                <option value="profitable">En yüksek marj</option>
+              </select>
+              <span id="productCountLabel">0 ürün</span>
+            </div>
+            <div class="product-groups" id="productList"></div>
+          </section>
+
+          <section class="tab-panel" id="stock">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Hareket</p>
+                <h2>Stok ekle-çıkar</h2>
+              </div>
+            </div>
+
+            <form class="form-grid surface-panel" id="stockForm">
+              <label>
+                Ürün
+                <select id="stockProduct" required></select>
+              </label>
+              <label>
+                İşlem
+                <select id="stockType" required>
+                  <option value="in">Stok ekle</option>
+                  <option value="out">Stok çıkar</option>
+                </select>
+              </label>
+              <label>
+                Adet
+                <input id="stockQuantity" type="number" min="1" step="1" required />
+              </label>
+              <label>
+                Sebep
+                <input id="stockReason" type="text" required placeholder="Tedarik, iade, fire..." />
+              </label>
+              <label class="full">
+                Not
+                <textarea id="stockNotes" rows="2" placeholder="Kargo, lot, teslim alan"></textarea>
+              </label>
+              <div class="form-actions full">
+                <button class="neo-button primary" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-stock"></use></svg>
+                  Hareketi İşle
+                </button>
+              </div>
+            </form>
+
+            <div class="surface-panel">
+              <div class="panel-title">
+                <h3><svg class="icon" aria-hidden="true"><use href="#icon-stock"></use></svg>Son hareketler</h3>
+                <span id="movementCountLabel">0 kayıt</span>
+              </div>
+              <div class="timeline" id="movementList"></div>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="orders">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Satış</p>
+                <h2>Sipariş ve müşteri bilgileri</h2>
+              </div>
+              <button class="neo-button secondary" id="clearOrderForm" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-clear"></use></svg>
+                Formu Temizle
+              </button>
+            </div>
+
+            <form class="form-grid surface-panel" id="orderForm">
+              <input type="hidden" id="orderId" />
+              <label>
+                Müşteri adı
+                <input id="customerName" type="text" required placeholder="Ad Soyad" />
+              </label>
+              <label>
+                Telefon
+                <input id="customerPhone" type="tel" required placeholder="+90 ..." />
+              </label>
+              <label>
+                Ürün
+                <select id="orderProduct" required></select>
+              </label>
+              <label>
+                Adet
+                <input id="orderQuantity" type="number" min="1" step="1" required />
+              </label>
+              <label>
+                Durum
+                <select id="orderStatus" required>
+                  <option value="Beklemede">Beklemede</option>
+                  <option value="Hazırlanıyor">Hazırlanıyor</option>
+                  <option value="Gönderildi">Gönderildi</option>
+                  <option value="Tamamlandı">Tamamlandı</option>
+                  <option value="İptal">İptal</option>
+                </select>
+              </label>
+              <label>
+                Ödeme
+                <select id="paymentStatus" required>
+                  <option value="Bekliyor">Bekliyor</option>
+                  <option value="Kapora">Kapora</option>
+                  <option value="Ödendi">Ödendi</option>
+                </select>
+              </label>
+              <label class="full">
+                Adres
+                <textarea id="customerAddress" rows="2" placeholder="Teslimat adresi"></textarea>
+              </label>
+              <label class="full">
+                Not
+                <textarea id="orderNotes" rows="2" placeholder="Hediye paketi, özel not, kargo tercihi"></textarea>
+              </label>
+              <div class="form-actions full">
+                <button class="neo-button primary" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-save"></use></svg>
+                  Siparişi Kaydet
+                </button>
+              </div>
+            </form>
+
+            <div class="toolbar">
+              <select id="orderFilter" aria-label="Sipariş filtresi">
+                <option value="active">Aktif siparişler</option>
+                <option value="all">Tümü</option>
+                <option value="Beklemede">Beklemede</option>
+                <option value="Hazırlanıyor">Hazırlanıyor</option>
+                <option value="Gönderildi">Gönderildi</option>
+                <option value="Tamamlandı">Tamamlandı</option>
+                <option value="İptal">İptal</option>
+              </select>
+              <span id="orderCountLabel">0 sipariş</span>
+            </div>
+            <div class="data-grid" id="orderList"></div>
+          </section>
+
+          <section class="tab-panel" id="customers">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">İlişki</p>
+                <h2>Müşteri kayıtları</h2>
+              </div>
+            </div>
+            <div class="data-grid" id="customerList"></div>
+          </section>
+
+          <section class="tab-panel" id="campaigns">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Pazarlama</p>
+                <h2>Kampanyalar</h2>
+              </div>
+            </div>
+            <div class="placeholder-grid action-panel">
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-tag"></use></svg>
+                <h3>Sezon kampanyaları</h3>
+                <p>Koleksiyon bazlı kampanya notunu hazırlayıp satış ekranına geçebilirsiniz.</p>
+                <label>
+                  Kampanya adı
+                  <input type="text" placeholder="Örn. Extrait lansman paketi" />
+                </label>
+                <div class="panel-action-row">
+                  <button class="neo-button primary" data-panel-action="campaign-save" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-save"></use></svg>Kampanyayı Kaydet</button>
+                  <button class="neo-button secondary" data-jump-tab="orders" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>Siparişe Git</button>
+                </div>
+              </article>
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-spark"></use></svg>
+                <h3>Vitrin önerileri</h3>
+                <p>Extrait ve Normal serileri için hızlı koleksiyon aksiyonları.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button secondary" data-jump-tab="products" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-products"></use></svg>Ürünleri Aç</button>
+                  <button class="neo-button secondary" data-jump-tab="stock" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-stock"></use></svg>Stok Kontrol</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="reports">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Rapor</p>
+                <h2>Karlılık raporu</h2>
+              </div>
+              <button class="neo-button danger" id="resetData" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#icon-import"></use></svg>
+                Örnek Veriye Dön
+              </button>
+            </div>
+            <div class="report-grid" id="reportGrid"></div>
+          </section>
+
+          <section class="tab-panel" id="finance">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Finans</p>
+                <h2>Finans yönetimi</h2>
+              </div>
+            </div>
+            <div class="placeholder-grid action-panel">
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-money"></use></svg>
+                <h3>Maliyet takibi</h3>
+                <p>Alış, ek maliyet ve satış fiyatı alanlarını ürün yönetiminden düzenleyebilirsiniz.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button primary" data-jump-tab="products" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-products"></use></svg>Ürün Maliyetleri</button>
+                </div>
+              </article>
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-reports"></use></svg>
+                <h3>Finans çıktısı</h3>
+                <p>Verilerinizi GitHub veya yedekleme öncesi JSON olarak dışa aktarabilirsiniz.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button secondary" data-panel-action="export-data" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg>Veri Dışa Aktar</button>
+                  <button class="neo-button secondary" data-jump-tab="reports" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-reports"></use></svg>Raporları Aç</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="content">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">İçerik</p>
+                <h2>İçerik yönetimi</h2>
+              </div>
+            </div>
+            <div class="placeholder-grid action-panel">
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-content"></use></svg>
+                <h3>Ürün anlatımları</h3>
+                <p>Koleksiyon açıklamaları ve raf bilgileri için hızlı not alanı.</p>
+                <label>
+                  İçerik notu
+                  <textarea rows="4" placeholder="Yeni koleksiyon açıklaması, vitrin notu..."></textarea>
+                </label>
+                <div class="panel-action-row">
+                  <button class="neo-button primary" data-panel-action="content-save" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-save"></use></svg>Notu Kaydet</button>
+                </div>
+              </article>
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-bottle"></use></svg>
+                <h3>Parfüm profili</h3>
+                <p>Ürün kartlarındaki not alanını düzenlemek için ürün yönetimine geçebilirsiniz.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button secondary" data-jump-tab="products" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-products"></use></svg>Ürün Yönetimi</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="integrations">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Bağlantılar</p>
+                <h2>Entegrasyonlar</h2>
+              </div>
+            </div>
+            <div class="placeholder-grid action-panel">
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-plug"></use></svg>
+                <h3>Yedekleme</h3>
+                <p>Verilerinizi dışa aktarabilir veya ana paneldeki içe aktarma alanını kullanabilirsiniz.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button primary" data-panel-action="export-data" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg>Yedek İndir</button>
+                  <button class="neo-button secondary" data-jump-tab="dashboard" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-dashboard"></use></svg>Ana Panele Git</button>
+                </div>
+              </article>
+              <article class="surface-panel placeholder-card">
+                <svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>
+                <h3>Sipariş akışı</h3>
+                <p>Stok düşümü sipariş durumlarına göre otomatik çalışır.</p>
+                <div class="panel-action-row">
+                  <button class="neo-button secondary" data-jump-tab="orders" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-orders"></use></svg>Siparişleri Aç</button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="tab-panel" id="settings">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Sistem</p>
+                <h2>Ayarlar</h2>
+              </div>
+            </div>
+            <div class="action-panel">
+              <article class="setting-row">
+                <div>
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-theme"></use></svg>Tema</h3>
+                  <p>Açık/koyu görünümü buradan doğrudan değiştirebilirsiniz.</p>
+                </div>
+                <button class="neo-button primary" data-panel-action="toggle-theme" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-theme"></use></svg>Temayı Değiştir</button>
+              </article>
+              <article class="setting-row">
+                <div>
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg>Veri yedeği</h3>
+                  <p>Ürün, stok ve sipariş verilerini tek dosya olarak indirebilirsiniz.</p>
+                </div>
+                <button class="neo-button secondary" data-panel-action="export-data" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-export"></use></svg>Yedek Al</button>
+              </article>
+              <article class="setting-row">
+                <div>
+                  <h3><svg class="icon" aria-hidden="true"><use href="#icon-import"></use></svg>Örnek veriler</h3>
+                  <p>Demo ürün ve siparişleri geri yüklemek için rapor ekranındaki sıfırlama işlemini çalıştırır.</p>
+                </div>
+                <button class="neo-button danger" data-panel-action="reset-data" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-import"></use></svg>Örnek Veriye Dön</button>
+              </article>
+            </div>
+          </section>
+        </main>
+
+        <footer class="app-footer">
+          bu uygulama Feel Monaco™ tarafından geliştirilmiştir. Tüm Hakları Saklıdır
+        </footer>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
